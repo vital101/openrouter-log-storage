@@ -1,7 +1,9 @@
-// Enforces the >=90% statement-coverage gate that bun 1.4.4 accepts in
-// bunfig.toml but never actually enforces. Reads the lcov report written by
-// `bun test --coverage` (coverage/lcov.info) and exits non-zero if the overall
-// line-hit ratio is below the threshold.
+// Enforces the >=90% line-coverage gate from the lcov report written by
+// `bun test --coverage` (coverage/lcov.info), aggregating LH/LF across source
+// files and exiting non-zero if the overall line-hit ratio is below threshold.
+// Kept as an explicit script because Bun 1.5's native coverageThreshold reports
+// a different total for this suite (87.65% vs the lcov total) and would fail at
+// 90%. Do not replace it with bunfig coverageThreshold without reconciling that.
 //
 // Usage: node scripts/check-coverage.mjs [minPercent]
 import { readFileSync } from "node:fs";

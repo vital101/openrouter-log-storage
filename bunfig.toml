@@ -6,8 +6,9 @@ testTimeout = 60000
 # Coverage is opt-in via `bun test --coverage` (see the test:coverage script).
 coverageReporter = ["text", "lcov"]
 # Mirrors the old vitest coverage scope: src/** minus wiring files.
-# NOTE: bun 1.4.4 accepts coverageThreshold but never enforces it, so the >=90%
-# gate lives in scripts/check-coverage.mjs.
+# NOTE: the >=90% line gate lives in scripts/check-coverage.mjs (lcov LF/LH).
+# Bun 1.5 enforces coverageThreshold, but its native total differs from lcov
+# (87.65% vs 93.76% on this suite), so keep the explicit script instead.
 coveragePathIgnorePatterns = [
   "**/tests/**",
   "**/migrations/**",

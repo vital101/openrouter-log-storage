@@ -1,6 +1,6 @@
 # AGENTS.md
 
-TypeScript service that ingests OpenRouter OTel webhooks into Postgres, then asynchronously parses them into `traces` + `llm_generations` tables via a separate worker process. Runs on **Bun** (1.4+) in development and production; TypeScript is executed directly, with no compile or bundle step.
+TypeScript service that ingests OpenRouter OTel webhooks into Postgres, then asynchronously parses them into `traces` + `llm_generations` tables via a separate worker process. Runs on **Bun** (1.5+) in development and production; TypeScript is executed directly, with no compile or bundle step.
 
 ## Verify before committing
 
@@ -11,7 +11,7 @@ bun test
 
 `tsc --noEmit` is the only static check; it covers `src/` and `tests/`. `bun test` runs all three suites (unit, integration, e2e) sequentially in one process, sharing a single testcontainer Postgres. Always run both.
 
-Coverage gate: `bun run test:coverage` writes `coverage/lcov.info` and runs `scripts/check-coverage.mjs`, which fails below **90% lines**. Bun 1.4 accepts `coverageThreshold` in `bunfig.toml` but never enforces it, which is why the explicit script exists. Current coverage is ~94%.
+Coverage gate: `bun run test:coverage` writes `coverage/lcov.info` and runs `scripts/check-coverage.mjs`, which fails below **90% lines** (aggregate lcov `LH`/`LF`). Keep the explicit script rather than bunfig's `coverageThreshold`: Bun 1.5 enforces that setting, but its native total differs from lcov (87.65% vs 93.76% on this suite), so a 90% native threshold would fail the current passing suite. Current lcov coverage is ~94%.
 
 ## Commands
 
@@ -54,10 +54,10 @@ Both processes must be running for end-to-end ingestion to land in `traces`/`llm
 
 ## TypeScript / toolchain
 
-- **Bun 1.4+** runs TypeScript directly (`bun src/server.ts`); there is no compile/bundle step and no `dist/`. `tsc --noEmit` is typecheck-only.
+- **Bun 1.5+** runs TypeScript directly (`bun src/server.ts`); there is no compile/bundle step and no `dist/`. `tsc --noEmit` is typecheck-only.
 - ESM (`"type": "module"`), `module=NodeNext`. **Imports keep `.js` extensions** even though sources are `.ts` (e.g. `import "./db.js"`); Bun resolves these to the `.ts` files. Keep this style — it keeps the tree valid under plain Node/tsc too.
-- `tsconfig` enables `strict`, `noUncheckedIndexedAccess` (indexing returns `T | undefined`), `noEmit`, and `types: ["bun-types"]`. `bun-types` brings `@types/node` transitively, so there is no direct `@types/node` dependency.
-- `bunfig.toml` configures the test runner (60s default timeout, lcov coverage reporter, coverage path ignores). Note that `coverageInclude` is a no-op in Bun 1.4 — use `coveragePathIgnorePatterns` with `**/`-prefixed globs.
+- `tsconfig` enables `strict`, `noUncheckedIndexedAccess` (indexing returns `T | undefined`), `noEmit`, and `types: ["bun-types"]`. `bun-types` brings `@types/node` transitively, so there is no direct `@types/node` dependency. The `overrides` entry pins `@types/node` to 26.x because Bun otherwise resolves the wildcard dependency to 18.x (via `@types/ssh2`), giving `bun-types` stale Node types.
+- `bunfig.toml` configures the test runner (60s default timeout, lcov coverage reporter, coverage path ignores). Use `coveragePathIgnorePatterns` with `**/`-prefixed globs for coverage scoping.
 - `Bun.serve` details that matter: `idleTimeout` defaults to 10s (raised to 60s in `server.ts` so slow uploads survive), and `maxRequestBodySize` defaults to 128MB (set just above `WEBHOOK_BODY_LIMIT` so our JSON 413 wins over Bun's plain-text one).
 - Entrypoints use `if (import.meta.main)`, not argv parsing.
 

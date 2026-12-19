@@ -1,11 +1,11 @@
 # Bun runs TypeScript directly, so there is no compile/bundle stage: the image
 # ships src/ + migrations/ and both processes import the .ts entrypoints.
-FROM oven/bun:1.4-slim AS deps
+FROM oven/bun:1.5-slim AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
 
-FROM oven/bun:1.4-slim AS runtime
+FROM oven/bun:1.5-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules

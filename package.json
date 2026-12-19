@@ -19,16 +19,19 @@
     "test:e2e": "bun test tests/e2e"
   },
   "dependencies": {
-    "kysely": "^0.29.7",
+    "kysely": "^0.29.10",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@testcontainers/postgresql": "^12.2.1",
+    "@testcontainers/postgresql": "^12.2.3",
     "@types/pg": "^8.23.1",
-    "bun-types": "^1.4.4",
-    "testcontainers": "^12.2.1",
-    "typescript": "^7.0.2"
+    "bun-types": "^1.5.0",
+    "testcontainers": "^12.2.3",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "@types/node": "^26.6.12"
   },
   "trustedDependencies": [
     "esbuild",
